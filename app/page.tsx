@@ -3,14 +3,64 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, Bike, CheckCircle2, ChevronDown, CircleHelp, Clock3, MapPin, Menu, MessageCircle, Phone, Search, ShieldCheck, SlidersHorizontal, Sparkles, X, Calculator, FileText, Truck, Instagram, Facebook } from 'lucide-react';
 
 const WA_NUMBER = '628812277642'; // WhatsApp resmi POS Honda Cemara Agung
+
 const bikes = [
- {name:'New Honda BeAT CBS',type:'Matic',price:'Mulai Rp 18 jutaan',dp:'Rp 700 ribu',tag:'Favorit',img:'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=85',desc:'Lincah, irit, dan nyaman untuk aktivitas harian.'},
- {name:'Honda BeAT Street',type:'Matic',price:'Mulai Rp 19 jutaan',dp:'Rp 800 ribu',tag:'Urban style',img:'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=85',desc:'Gaya street yang ekspresif untuk perjalanan harian.'},
- {name:'Honda Scoopy',type:'Matic',price:'Mulai Rp 22 jutaan',dp:'Rp 1,4 juta',tag:'Stylish',img:'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=85',desc:'Desain ikonik dengan sentuhan modern.'},
- {name:'Honda Vario 125',type:'Matic',price:'Hubungi sales',dp:'Promo spesial',tag:'Sporty',img:'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=85',desc:'Performa responsif dengan tampilan sporty.'},
- {name:'Honda PCX 160',type:'Premium',price:'Hubungi sales',dp:'Promo spesial',tag:'Premium',img:'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=85',desc:'Kenyamanan premium untuk perjalanan lebih jauh.'},
- {name:'Honda Genio',type:'Matic',price:'Hubungi sales',dp:'Promo spesial',tag:'Compact',img:'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=85',desc:'Ringan, stylish, dan mudah dikendarai.'},
+  {
+    name: 'New Honda BeAT CBS',
+    type: 'Matic',
+    price: 'Mulai Rp 18 jutaan',
+    dp: 'Rp 700 ribu',
+    tag: 'Favorit',
+    img: '/api/honda-image?model=beat',
+    desc: 'Lincah, irit, dan nyaman untuk aktivitas harian.'
+  },
+  {
+    name: 'Honda BeAT Street',
+    type: 'Matic',
+    price: 'Mulai Rp 19 jutaan',
+    dp: 'Rp 800 ribu',
+    tag: 'Urban Style',
+    img: '/api/honda-image?model=street',
+    desc: 'Gaya street yang ekspresif untuk perjalanan harian.'
+  },
+  {
+    name: 'Honda Scoopy',
+    type: 'Matic',
+    price: 'Mulai Rp 22 jutaan',
+    dp: 'Rp 1,4 juta',
+    tag: 'Stylish',
+    img: '/api/honda-image?model=scoopy',
+    desc: 'Desain ikonik dengan sentuhan modern.'
+  },
+  {
+    name: 'Honda Vario 125',
+    type: 'Matic',
+    price: 'Hubungi sales',
+    dp: 'Promo spesial',
+    tag: 'Sporty',
+    img: '/api/honda-image?model=vario',
+    desc: 'Performa responsif dengan tampilan sporty.'
+  },
+  {
+    name: 'Honda PCX 160',
+    type: 'Premium',
+    price: 'Hubungi sales',
+    dp: 'Promo spesial',
+    tag: 'Premium',
+    img: '/api/honda-image?model=pcx',
+    desc: 'Kenyamanan premium untuk perjalanan lebih jauh.'
+  },
+  {
+    name: 'Honda Genio',
+    type: 'Matic',
+    price: 'Hubungi sales',
+    dp: 'Promo spesial',
+    tag: 'Compact',
+    img: '/api/honda-image?model=genio',
+    desc: 'Ringan, stylish, dan mudah dikendarai.'
+  },
 ];
+
 const wa = (message:string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
 export default function Home(){
  const [menu,setMenu]=useState(false),[query,setQuery]=useState(''),[category,setCategory]=useState('Semua'),[dp,setDp]=useState('700000'),[tenor,setTenor]=useState('35'),[motor,setMotor]=useState('New Honda BeAT CBS'),[faq,setFaq]=useState(0);
