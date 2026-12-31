@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Bike, CheckCircle2, ChevronDown, CircleHelp, Clock3, MapPin, Menu, MessageCircle, Phone, Search, ShieldCheck, SlidersHorizontal, Sparkles, X, Calculator, FileText, Truck, Instagram, Facebook } from 'lucide-react';
 
-const WA_NUMBER = '628812277642'
+const WA_NUMBER = '628812277642'; // WhatsApp resmi POS Honda Cemara Agung
 const bikes = [
  {name:'New Honda BeAT CBS',type:'Matic',price:'Mulai Rp 18 jutaan',dp:'Rp 700 ribu',tag:'Favorit',img:'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=85',desc:'Lincah, irit, dan nyaman untuk aktivitas harian.'},
  {name:'Honda BeAT Street',type:'Matic',price:'Mulai Rp 19 jutaan',dp:'Rp 800 ribu',tag:'Urban style',img:'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=85',desc:'Gaya street yang ekspresif untuk perjalanan harian.'},
