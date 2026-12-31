@@ -1,5 +1,5 @@
 
-const products: Record<string, string> = {
+const PRODUCTS: Record<string, string> = {
   beat: "https://www.astra-honda.com/product/beat/",
   street: "https://www.astra-honda.com/product/beat-street/",
   scoopy: "https://www.astra-honda.com/product/scoopy/",
@@ -9,55 +9,75 @@ const products: Record<string, string> = {
 };
 
 export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const model = searchParams.get("model") || "";
+  const page = PRODUCTS[model];
+
+  if (!page) {
+    return Response.json(
+      { error: "Model motor tidak ditemukan" },
+      { status: 404 }
+    );
+  }
+
   try {
-    const model = new URL(request.url).searchParams.get("model");
-
-    if (!model || !products[model]) {
-      return new Response("Model tidak ditemukan", {
-        status: 404,
-      });
-    }
-
-    const response = await fetch(products[model], {
+    const response = await fetch(page, {
       headers: {
         "User-Agent": "Mozilla/5.0",
+        "Accept": "text/html",
       },
       next: { revalidate: 86400 },
     });
 
     if (!response.ok) {
-      return new Response("Gagal mengambil produk Honda", {
-        status: 502,
-      });
+      throw new Error("Gagal mengambil halaman Astra Honda");
     }
 
     const html = await response.text();
 
-    const match =
-      html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i) ||
-      html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
+    const tags = html.match(/<meta\b[^>]*>/gi) || [];
 
-    if (!match) {
-      return new Response("Gambar produk tidak ditemukan", {
-        status: 404,
-      });
+    let image = "";
+
+    for (const tag of tags) {
+      if (
+        /property=["']og:image["']/i.test(tag) ||
+        /name=["']twitter:image["']/i.test(tag)
+      ) {
+        const match = tag.match(/content=["']([^"']+)["']/i);
+
+        if (match) {
+          image = match[1];
+          break;
+        }
+      }
     }
 
-    const imageUrl = new URL(
-      match[1].replace(/&amp;/g, "&"),
-      response.url
-    );
+    if (!image) {
+      return Response.json(
+        { error: "Gambar produk belum ditemukan di halaman resmi" },
+        { status: 404 }
+      );
+    }
 
-    if (!imageUrl.hostname.endsWith("astra-honda.com")) {
-      return new Response("Sumber gambar tidak valid", {
-        status: 403,
-      });
+    const imageUrl = new URL(image, page);
+
+    if (
+      imageUrl.protocol !== "https:" ||
+      imageUrl.hostname !== "www.astra-honda.com"
+    ) {
+      return Response.json(
+        { error: "Alamat gambar tidak valid" },
+        { status: 400 }
+      );
     }
 
     return Response.redirect(imageUrl.toString(), 302);
-  } catch {
-    return new Response("Gagal memuat gambar Honda", {
-      status: 500,
-    });
+
+  } catch (error) {
+    return Response.json(
+      { error: "Gagal memuat gambar motor Honda" },
+      { status: 500 }
+    );
   }
 }
