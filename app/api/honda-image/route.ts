@@ -14,40 +14,44 @@ export async function GET(request: Request) {
   const page = PRODUCTS[model];
 
   if (!page) {
-    return Response.json(
-      { error: "Model motor tidak ditemukan" },
-      { status: 404 }
-    );
+    return Response.json({ error: "Model tidak ditemukan" }, { status: 404 });
   }
 
   try {
     const response = await fetch(page, {
       headers: {
-        "User-Agent": "Mozilla/5.0",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
         "Accept": "text/html",
       },
-      next: { revalidate: 86400 },
+      cache: "no-store",
     });
 
     if (!response.ok) {
-      throw new Error("Gagal mengambil halaman Astra Honda");
+      throw new Error("Halaman produk tidak tersedia");
     }
 
     const html = await response.text();
-
     const tags = html.match(/<meta\b[^>]*>/gi) || [];
 
     let image = "";
 
     for (const tag of tags) {
-      if (
-        /property=["']og:image["']/i.test(tag) ||
-        /name=["']twitter:image["']/i.test(tag)
-      ) {
-        const match = tag.match(/content=["']([^"']+)["']/i);
+      const property = tag.match(
+        /\b(?:property|name)\s*=\s*["']([^"']+)["']/i
+      );
 
-        if (match) {
-          image = match[1];
+      if (
+        property &&
+        ["og:image", "twitter:image"].includes(property[1].toLowerCase())
+      ) {
+        const content = tag.match(
+          /\bcontent\s*=\s*["']([^"']+)["']/i
+        );
+
+        if (content) {
+          image = content[1]
+            .replace(/&amp;/g, "&")
+            .replace(/&#038;/g, "&");
           break;
         }
       }
@@ -55,19 +59,22 @@ export async function GET(request: Request) {
 
     if (!image) {
       return Response.json(
-        { error: "Gambar produk belum ditemukan di halaman resmi" },
+        { error: "Foto produk tidak ditemukan" },
         { status: 404 }
       );
     }
 
     const imageUrl = new URL(image, page);
 
+    const host = imageUrl.hostname;
+
     if (
       imageUrl.protocol !== "https:" ||
-      imageUrl.hostname !== "www.astra-honda.com"
+      !(host === "astra-honda.com" ||
+        host.endsWith(".astra-honda.com"))
     ) {
       return Response.json(
-        { error: "Alamat gambar tidak valid" },
+        { error: "Sumber gambar tidak valid" },
         { status: 400 }
       );
     }
@@ -76,7 +83,7 @@ export async function GET(request: Request) {
 
   } catch (error) {
     return Response.json(
-      { error: "Gagal memuat gambar motor Honda" },
+      { error: "Gagal mengambil gambar produk Honda" },
       { status: 500 }
     );
   }
